@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Easy Controller - Quick Wheel
+## Notes: Keep walking while an Easy Controller wheel is aimed with the right stick.
+## Version: 0.1.1
+## Dependencies: EasyController
+## SavedVariables: EasyControllerQuickWheelDB
+## X-Patch: 01
+## X-EasyController-Verified: 1.28.4
+## X-License: Artistic-2.0
+
+Core.lua
+Walk.lua
