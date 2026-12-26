@@ -1,6 +1,6 @@
 # EasyController - Quick Wheel — project facts
 
-Revised 2026-12-14 (7).
+Revised 2026-12-25 (2).
 
 Claude reads this file through an import in `CLAUDE.md`; the auditor (`.github/copilot-instructions.md`) reads it
 before every audit. Plans and audits quote the Revised line near their top, so a missed read shows; bump it with every
@@ -100,7 +100,7 @@ adds it here in the same change. Files are EasyController's, in `ConsumableWheel
 | `W.view` | the wheel's drawing frame; its `OnShow` takes the sticks for a wheel other than a D-pad one; its `OnUpdate` calls `W:Track()` | `W:Build` | Patch 01: `OnShow` and `OnUpdate` post-hooked; its capture let go and taken back |
 | `W.hold` | holds the sticks up to `HOLD_MAX` after a wheel closes with its aiming stick still pushed; its `OnShow` takes them, its `OnHide` gives them back | `W:BuildHold` | Patch 01: as `W.view` |
 | `W.isSmall`, `W.isDpad` | tests of a wheel id: a party or stick mini wheel; a D-pad wheel | near the top of the file | Patch 01 |
-| attribute `wheel` | the open, or last open, wheel's id: `c`, `u`, `1`–`8`, `m1`–`m8`, `d1`–`d8`, `p<spell id>`; EasyController reads nil as `"c"` | `W:Build` sets `"c"`; the `TOGGLE` snippet | Patch 01: checked to be a string at every install |
+| attribute `wheel` | the open, or last open, wheel's id: `c`, `u`, `1`–`8`, `m1`–`m8`, `d1`–`d8`, `p<spell id>`, and from 1.29.0 the tabbed wheel's tabs: `h`, `o`, `i`, `e`, `q<language>`, `w1`–`w8`; EasyController reads nil as `"c"` | `W:Build` sets `"c"`; the `TOGGLE` and `PAGE` snippets; `W:Fill`, when the open wheel is emptied | Patch 01: checked to be a string at every install |
 | attributes `ck-stick`, `ck-pstick` | the stick index that aims big wheels; the camera stick's index, which aims party and mini wheels | `W:Fill`, `W:MiniToggle`, `W:PartyToggle` | Patch 01: checked to be numbers after each `W:Fill` that did its work |
 
 ## Premises
@@ -177,7 +177,8 @@ Claude checks a plan against this list before handing it to the auditor, and the
 ## Verification
 - Offline: `python Tools/harness/run.py` from this folder's root. It needs lupa importable by the `python` that runs it
   (`CLAUDE.md`, "This machine").
-- The harness loads EasyController's own `ConsumableWheel.lua`: every check runs against the installed copy and the
+- The harness loads EasyController's own wheel files (`ConsumableWheel.lua`, and from 1.29.0 `WheelTabs.lua` and
+  `WheelLooks.lua`; `EC_WHEEL_FILES` in `Tools/harness/run.py`): every check runs against the installed copy and the
   pinned copy the plan cites, each in a fresh runtime, so no check inherits another's state.
 - A new check proves it bites with a mutation pass: one deliberate breakage at a time, a failing check for each, every
   file restored byte for byte.
@@ -202,3 +203,4 @@ S-numbers are never reused: a retired entry stays, struck through, with the reas
 | S10 | Decision | The capture is let go only while the left stick is pushed, so a right-stick wheel keeps the camera still when you stand; and the camera's speed is the game's own setting (Options › Gamepad, Camera Yaw Speed and Camera Pitch Speed): the companion never writes it | Patch 01 round three, Q7 A and Q8 A (user, 2026-12-14) |
 | S11 | Fact | The companion can let EasyController's capture go and take it back, in combat too: with a stick mini wheel open the character walks while the left stick is pushed, and the camera holds while it rests | Patch 01 revision 4, in-game checks 2 and 3 (user, 2026-12-14, client 71427); the saved diagnostics: `released` 13, `retaken` 3, `failed` 0; BugGrabber: no block |
 | S12 | Declined | "Hold the camera while aiming": taking the sticks back while the right stick is pushed past a chosen point. It would stop the character for the whole flick, a few tenths of a second, and a run starts and stops instantly, so every aim would show as a stutter | Patch 01 round four, Q9 (user, 2026-12-14: "If the new setting means that I stop walking completely in such a way that is noticeable to a gamer's perception, then no.") |
+| S13 | Declined | Holding only the camera while a right-stick wheel aims and the character walks, with a second frame that catches just the `Camera` stick event, as HealWheel Forever does | The user's test, 2026-12-25, client 71619: no event caught. It couldn't tell whether the watching frame heard the stick at all, so it doesn't show the method impossible. Dropped by the user the same day |

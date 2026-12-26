@@ -5,7 +5,7 @@ local ADDON, ns = ...
 -- Easy Controller the patch reads (Architecture/PROJECT.md, "EasyController internals").
 
 ns.VERSION = "0.1.1-patch01"
-ns.VERIFIED_EC = "1.28.4"
+ns.VERIFIED_EC = "1.31.0"
 ns.WALK_DEFAULT = true
 -- The movement stick counts as pushed past WALK_PUSH, and at rest again below
 -- WALK_REST (§4.1): the gap keeps a stick held near one value from flickering

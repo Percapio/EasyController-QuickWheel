@@ -5,7 +5,7 @@
 ## Dependencies: EasyController
 ## SavedVariables: EasyControllerQuickWheelDB
 ## X-Patch: 01
-## X-EasyController-Verified: 1.28.4
+## X-EasyController-Verified: 1.31.0
 ## X-License: Artistic-2.0
 
 Core.lua

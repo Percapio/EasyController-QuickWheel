@@ -1,7 +1,7 @@
 -- The client, faked for Patch 01's harness (Architecture/20261214-Patch01.md §9.1):
--- just enough of it for Easy Controller's own ConsumableWheel.lua to load and run
--- W:Build() and W:Fill(), and for the companion to load. Never edit Easy Controller's
--- file to make it run: give the call it needs a stub here.
+-- just enough of it for Easy Controller's own wheel files to load and run W:Build() and
+-- W:Fill(), and for the companion to load. Never edit Easy Controller's files to make
+-- them run: give the call they need a stub here.
 
 Harness = {
     combat = false,
@@ -11,7 +11,7 @@ Harness = {
     SECRET = "\1a secret value",
     -- A secret number, as the client gives one: a number that issecretvalue names secret
     SECRET_LENGTH = 0.777,
-    sources = { ec = nil, companion = {} },
+    sources = { ec = {}, companion = {} },
     metadata = { EasyController = { Version = "1.28.4" } },
     -- The gamepad as C_GamePad.GetDeviceMappedState gives it (nil: no gamepad), and
     -- the config name of each stick index (StickIndexToConfigName, 0-based there)
@@ -51,6 +51,14 @@ universalMeta.__call = function()
     return Universal()
 end
 Harness.Universal = Universal
+
+-- A font string: its text takes no room, a number Easy Controller's drawing adds up
+local function FontString()
+    local text = Universal()
+    text.GetStringWidth = function() return 0 end
+    text.GetStringHeight = function() return 0 end
+    return text
+end
 
 ---------------------------------------------------------------------------
 -- Frames
@@ -110,7 +118,7 @@ function FrameMethods:GetCenter() return 0, 0 end
 function FrameMethods:GetScale() return 1 end
 function FrameMethods:GetEffectiveScale() return 1 end
 function FrameMethods:CreateTexture() return Universal() end
-function FrameMethods:CreateFontString() return Universal() end
+function FrameMethods:CreateFontString() return FontString() end
 function FrameMethods:CreateMaskTexture() return Universal() end
 function FrameMethods:CreateAnimationGroup() return Universal() end
 function FrameMethods:CreateLine() return Universal() end
@@ -241,6 +249,7 @@ function SetCVar() end
 function GetBindingAction() return "" end
 function UnitLevel() return 60 end
 function UnitExists() return false end
+function GetLocale() return "enUS" end
 
 DEFAULT_CHAT_FRAME = {
     AddMessage = function(_, text) table.insert(Harness.chat, text) end,
@@ -283,6 +292,8 @@ function Harness.NewECNamespace()
         CreateSlot = function() return Universal() end,
         SetIcon = function() end,
     }
+    -- (from 1.29.0, WheelLooks.lua draws the wheel's texts with it)
+    CK.ConfigKit = { Text = function() return FontString() end, C = Universal() }
     CK.db = { settings = { wheel = Harness.WheelDefaults() } }
     function CK.GlyphMarkup() return "" end
     function CK.Print() end
@@ -294,6 +305,10 @@ function Harness.LoadChunk(text, name, ...)
     local chunk, problem = loadstring(text, "@" .. name)
     if not chunk then error(problem, 0) end
     return chunk(...)
+end
+
+function Harness.AddECFile(name, text)
+    table.insert(Harness.sources.ec, { name = name, text = text })
 end
 
 function Harness.AddCompanionFile(name, text)

@@ -31,7 +31,7 @@ Do light flicks up/down, and the screen won't move or move so little its not eve
 ## Install
 
 Put this folder in `_forever_/Interface/AddOns/`, beside `EasyController`, and restart the game (a `/reload` doesn't
-find a new addon). It needs Easy Controller, and was checked with Easy Controller 1.28.4.
+find a new addon). It needs Easy Controller, and was checked with Easy Controller 1.31.0.
 
 ## Commands
 

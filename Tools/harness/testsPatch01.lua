@@ -43,9 +43,9 @@ local function contains(list, value)
     return false
 end
 
--- A fresh world: Easy Controller's ConsumableWheel.lua (opts.tweak may change its W
--- before the companion loads, as an Easy Controller update could), the companion's
--- files, then the events in the order asked:
+-- A fresh world: Easy Controller's wheel files (opts.tweak may change its W before the
+-- companion loads, as an Easy Controller update could), the companion's files, then the
+-- events in the order asked:
 --   "login-build"  ADDON_LOADED, PLAYER_LOGIN, W:Build()   (as at a login)
 --   "build-login"  ADDON_LOADED, W:Build(), PLAYER_LOGIN
 --   "none"         nothing: the check fires what it needs
@@ -54,7 +54,9 @@ function Harness.Boot(opts)
     Harness.combat = opts.combat or false
     local CK = Harness.NewECNamespace()
     _G.ControllerKeyboard = CK
-    Harness.LoadChunk(Harness.sources.ec, "ConsumableWheel.lua", "EasyController", CK)
+    for _, file in ipairs(Harness.sources.ec) do
+        Harness.LoadChunk(file.text, file.name, "EasyController", CK)
+    end
     local W = CK.ConsumableWheel
     if opts.tweak then opts.tweak(W, CK) end
     local ns = {}
@@ -484,7 +486,7 @@ check("P01-32", "/ecqw", function()
     Harness.Boot()
     SlashCmdList.ECQW("")
     local all = table.concat(Harness.chat, "\n")
-    for _, needle in ipairs({ "0.1.1", "1.28.4", "Ready", "Drawing frame: hooked", "hold frame: hooked",
+    for _, needle in ipairs({ "0.1.1", "Easy Controller 1.28.4 (checked with 1.31.0)", "Ready", "Drawing frame: hooked", "hold frame: hooked",
         "aims: on", "Sticks let go: 0" }) do
         expect(all:find(needle, 1, true), "the status shows " .. needle)
     end

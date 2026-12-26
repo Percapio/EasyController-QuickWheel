@@ -2,7 +2,7 @@
 
 Sessions:
   premises        the premises of Architecture/PROJECT.md, read from the UI export
-  patch01         every check, against the installed EasyController's ConsumableWheel.lua
+  patch01         every check, against the installed EasyController's wheel files
   patch01-pinned  every check, against the pinned copy the plan cites
 
 Each check runs in a fresh Lua 5.1 runtime (lupa.lua51): fakes.lua, testsPatch01.lua,
@@ -30,6 +30,10 @@ LUA_SESSIONS = {
     "patch01-pinned": EC_PINNED,
 }
 SESSIONS = ["premises", *LUA_SESSIONS]
+
+# The files EasyController's wheel is made of, in its TOC's order. The first is in every
+# version; 1.29.0 added the other two, so the pinned 1.28.4 has neither.
+EC_WHEEL_FILES = ["ConsumableWheel.lua", "WheelTabs.lua", "WheelLooks.lua"]
 
 
 def read(path):
@@ -140,7 +144,10 @@ def new_runtime(ec_folder):
     lua.execute(read(HERE / "fakes.lua"))
     lua.execute(read(HERE / "testsPatch01.lua"))
     harness = lua.globals().Harness
-    harness.sources.ec = read(pathlib.Path(ec_folder) / "ConsumableWheel.lua")
+    for name in EC_WHEEL_FILES:
+        path = pathlib.Path(ec_folder) / name
+        if name == EC_WHEEL_FILES[0] or path.exists():
+            harness.AddECFile(name, read(path))
     for name in companion_files():
         harness.AddCompanionFile(name, read(ROOT / name))
     return lua, harness
